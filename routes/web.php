@@ -60,5 +60,8 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
 
     Route::post('/daftar', [PoliController::class, 'submit'])
         ->name('pasien.daftar.submit');
+
+    Route::get('/riwayat', [PoliController::class, 'riwayat'])->name('pasien.riwayat');
+    Route::get('/riwayat/{id}', [PoliController::class, 'detailRiwayat'])->name('pasien.riwayat.detail');
 });
 
