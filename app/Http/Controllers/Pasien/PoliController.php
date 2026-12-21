@@ -31,6 +31,13 @@ class PoliController extends Controller
             'id_jadwal' => 'required|exists:jadwal_periksa,id',
             'keluhan' => 'nullable|string',
             'id_pasien' => 'required|exists:users,id',
+        ], [
+            'id_poli.required' => 'Poli wajib dipilih.',
+            'id_poli.exists' => 'Poli yang dipilih tidak valid.',
+            'id_jadwal.required' => 'Jadwal periksa wajib dipilih.',
+            'id_jadwal.exists' => 'Jadwal periksa yang dipilih tidak valid.',
+            'id_pasien.required' => 'Data pasien tidak valid.',
+            'id_pasien.exists' => 'Data pasien tidak ditemukan.',
         ]);
 
         $jumlahSudahDaftar = DaftarPoli::where('id_jadwal', $request->id_jadwal)->count();
@@ -44,8 +51,7 @@ class PoliController extends Controller
 
         return redirect()
             ->back()
-            ->with('message', 'Berhasil Mendaftar ke Poli')
-            ->with('type', 'success');
+            ->with('success', 'Berhasil mendaftar ke poli.');
     }
 
     public function riwayat()

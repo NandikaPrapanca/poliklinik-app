@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use App\Models\Poli;
 
@@ -24,10 +25,12 @@ class AdminPoliController extends Controller
         $validated = $request->validate([
             'nama_poli' => 'required',
             'keterangan' => 'nullable',
+        ], [
+            'nama_poli.required' => 'Nama poli wajib diisi.',
         ]);
 
         Poli::create($validated);
-        return redirect()->route('polis.index')->with('success', 'Poli berhasil di tambahkan')->with('type', 'success');
+        return redirect()->route('polis.index')->with('success', 'Poli berhasil ditambahkan.');
     }
 
     public function edit(string $id)
@@ -41,17 +44,29 @@ class AdminPoliController extends Controller
         $validated = $request->validate([
             'nama_poli' => 'required',
             'keterangan' => 'nullable',
+        ], [
+            'nama_poli.required' => 'Nama poli wajib diisi.',
         ]);
 
         $poli = Poli::findOrFail($id);
         $poli->update($validated);
-        return redirect()->route('polis.index')->with('success', 'Polis berhasil di update');
+        return redirect()->route('polis.index')->with('success', 'Poli berhasil diperbarui.');
     }
 
     public function destroy(string $id)
     {
         $poli = Poli::findOrFail($id);
-        $poli->delete();
-        return redirect()->route('polis.index')->with('success', 'Polis Berhasil di hapus !');
+
+        try {
+            $poli->delete();
+        } catch (QueryException $e) {
+            if ((string) $e->getCode() === '23000' || ($e->errorInfo[1] ?? null) === 1451) {
+                return redirect()->back()->with('error', 'Data tidak dapat dihapus karena masih digunakan pada data lain.');
+            }
+
+            throw $e;
+        }
+
+        return redirect()->route('polis.index')->with('success', 'Poli berhasil dihapus.');
     }
 }

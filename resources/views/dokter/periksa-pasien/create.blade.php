@@ -47,6 +47,9 @@
 
                     <input type="hidden" name="biaya_periksa" id="biaya_periksa" value="0">
                     <input type="hidden" name="obat_json" id="obat_json">
+                    @error('obat_json')
+                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- Total Harga --}}
@@ -57,6 +60,9 @@
                     <div class="input input-bordered w-full rounded-lg flex items-center bg-slate-50 text-slate-700 font-bold" id="total-harga">
                         Rp 0
                     </div>
+                    @error('biaya_periksa')
+                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- Catatan --}}
@@ -67,6 +73,9 @@
                     <textarea name="catatan" id="catatan" rows="4"
                         placeholder="Masukkan catatan..."
                         class="textarea textarea-bordered w-full border-2 px-4 py-2 rounded-lg resize-none">{{ old('catatan') }}</textarea>
+                    @error('catatan')
+                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- Buttons --}}

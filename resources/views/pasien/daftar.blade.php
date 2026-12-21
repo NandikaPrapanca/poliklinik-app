@@ -9,15 +9,6 @@
                         🏥 Pendaftaran Poli
                     </h2>
 
-                    {{-- Toast Success --}}
-                    @if (session('message'))
-                    <div id="toastSuccess" class="toast toast-top toast-end z-50">
-                        <div class="alert alert-success shadow-lg">
-                            <span> {{ session('message') }}</span>
-                        </div>
-                    </div>
-                    @endif
-
                     {{-- Error --}}
                     @if ($errors->any())
                     <div class="alert alert-error mb-4">

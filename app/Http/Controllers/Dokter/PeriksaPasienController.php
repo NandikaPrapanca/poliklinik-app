@@ -39,6 +39,10 @@ class PeriksaPasienController extends Controller
             'obat_json' => 'required',
             'catatan' => 'nullable|string',
             'biaya_periksa' => 'required|integer',
+        ], [
+            'obat_json.required' => 'Obat wajib dipilih minimal satu.',
+            'biaya_periksa.required' => 'Biaya periksa wajib diisi.',
+            'biaya_periksa.integer' => 'Biaya periksa harus berupa angka.',
         ]);
 
         $obatIds = json_decode($request->obat_json, true);

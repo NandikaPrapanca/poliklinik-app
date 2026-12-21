@@ -18,6 +18,21 @@
             </div>
 
 
+            {{-- Flash Alert --}}
+            @if (session('success'))
+            <div class="alert alert-success mb-5 rounded-xl text-[0.83rem]">
+                <i class="fas fa-check-circle"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+            @endif
+
+            @if (session('error'))
+            <div class="alert alert-error mb-5 rounded-xl text-[0.83rem]">
+                <i class="fas fa-circle-xmark"></i>
+                <span>{{ session('error') }}</span>
+            </div>
+            @endif
+
             {{-- Error Alert --}}
             @if ($errors->any())
             <div class="alert alert-error mb-5 rounded-xl text-[0.83rem]">

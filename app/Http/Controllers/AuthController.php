@@ -29,7 +29,7 @@ class AuthController extends Controller
             }
         }
 
-        return back()->withErrors(['email', 'Email atau password salah']);
+        return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
     }
 
     public function showRegister()
@@ -46,6 +46,20 @@ class AuthController extends Controller
             'no_hp' => 'required|numeric',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6'
+        ], [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'nama.max' => 'Nama lengkap maksimal 255 karakter.',
+            'alamat.required' => 'Alamat wajib diisi.',
+            'no_ktp.required' => 'No. KTP wajib diisi.',
+            'no_ktp.numeric' => 'No. KTP harus berupa angka.',
+            'no_ktp.unique' => 'No. KTP sudah terdaftar.',
+            'no_hp.required' => 'No. HP wajib diisi.',
+            'no_hp.numeric' => 'No. HP harus berupa angka.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 6 karakter.',
         ]);
 
         $lastPasien = User::where('role', 'pasien')->orderBy('id', 'desc')->first();

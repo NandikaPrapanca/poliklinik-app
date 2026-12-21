@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Poli;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Maatwebsite\Excel\Facades\Excel;
@@ -35,6 +36,21 @@ class DokterController extends Controller
             'id_poli' => 'required|string|exists:poli,id',
             'email' => 'required|string|unique:users,email',
             'password' => 'required|string|min:6',
+        ], [
+            'nama.required' => 'Nama dokter wajib diisi.',
+            'nama.max' => 'Nama dokter maksimal 255 karakter.',
+            'alamat.required' => 'Alamat wajib diisi.',
+            'no_ktp.required' => 'No. KTP wajib diisi.',
+            'no_ktp.max' => 'No. KTP maksimal 16 karakter.',
+            'no_ktp.unique' => 'No. KTP sudah terdaftar.',
+            'no_hp.required' => 'No. HP wajib diisi.',
+            'no_hp.max' => 'No. HP maksimal 15 karakter.',
+            'id_poli.required' => 'Poli wajib dipilih.',
+            'id_poli.exists' => 'Poli yang dipilih tidak valid.',
+            'email.required' => 'Email wajib diisi.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 6 karakter.',
         ]);
 
         User::create([
@@ -49,8 +65,7 @@ class DokterController extends Controller
         ]);
 
         return redirect()->route('dokter.index')
-            ->with('message', 'Data Dokter Berhasil di tambahkan')
-            ->with('type', 'success');
+            ->with('success', 'Data dokter berhasil ditambahkan.');
     }
 
     public function edit(User $dokter)
@@ -69,6 +84,20 @@ class DokterController extends Controller
             'id_poli' => 'required|string|exists:poli,id',
             'email' => 'required|string|unique:users,email,' . $dokter->id,
             'password' => 'nullable|string|min:6',
+        ], [
+            'nama.required' => 'Nama dokter wajib diisi.',
+            'nama.max' => 'Nama dokter maksimal 255 karakter.',
+            'alamat.required' => 'Alamat wajib diisi.',
+            'no_ktp.required' => 'No. KTP wajib diisi.',
+            'no_ktp.max' => 'No. KTP maksimal 16 karakter.',
+            'no_ktp.unique' => 'No. KTP sudah terdaftar.',
+            'no_hp.required' => 'No. HP wajib diisi.',
+            'no_hp.max' => 'No. HP maksimal 15 karakter.',
+            'id_poli.required' => 'Poli wajib dipilih.',
+            'id_poli.exists' => 'Poli yang dipilih tidak valid.',
+            'email.required' => 'Email wajib diisi.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.min' => 'Password minimal 6 karakter.',
         ]);
 
         $updateData = [
@@ -87,17 +116,23 @@ class DokterController extends Controller
         $dokter->update($updateData);
 
         return redirect()->route('dokter.index')
-            ->with('message', 'Data Dokter Berhasil di ubah')
-            ->with('type', 'success');
+            ->with('success', 'Data dokter berhasil diperbarui.');
     }
 
     public function destroy(User $dokter)
     {
-        $dokter->delete();
+        try {
+            $dokter->delete();
+        } catch (QueryException $e) {
+            if ((string) $e->getCode() === '23000' || ($e->errorInfo[1] ?? null) === 1451) {
+                return redirect()->back()->with('error', 'Data tidak dapat dihapus karena masih digunakan pada data lain.');
+            }
+
+            throw $e;
+        }
 
         return redirect()->route('dokter.index')
-            ->with('message', 'Data Dokter Berhasil dihapus')
-            ->with('type', 'success');
+            ->with('success', 'Data dokter berhasil dihapus.');
     }
 
     public function exportExcel()

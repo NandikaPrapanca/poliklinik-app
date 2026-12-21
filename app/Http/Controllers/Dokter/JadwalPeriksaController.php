@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dokter;
 
 use App\Http\Controllers\Controller;
 use App\Models\JadwalPeriksa;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,6 +25,10 @@ class JadwalPeriksaController extends Controller
             'hari' => 'required',
             'jam_mulai' => 'required',
             'jam_selesai' => 'required'
+        ], [
+            'hari.required' => 'Hari wajib dipilih.',
+            'jam_mulai.required' => 'Jam mulai wajib diisi.',
+            'jam_selesai.required' => 'Jam selesai wajib diisi.',
         ]);
 
         JadwalPeriksa::create([
@@ -34,8 +39,7 @@ class JadwalPeriksaController extends Controller
         ]);
 
         return redirect()->route('jadwal-periksa.index')
-            ->with('message', 'Data Berhasil di Simpan')
-            ->with('type', 'success');
+            ->with('success', 'Jadwal periksa berhasil ditambahkan.');
     }
 
     public function edit($id){
@@ -48,6 +52,10 @@ class JadwalPeriksaController extends Controller
             'hari' => 'required',
             'jam_mulai' => 'required',
             'jam_selesai' => 'required'
+        ], [
+            'hari.required' => 'Hari wajib dipilih.',
+            'jam_mulai.required' => 'Jam mulai wajib diisi.',
+            'jam_selesai.required' => 'Jam selesai wajib diisi.',
         ]);
 
         $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
@@ -58,16 +66,23 @@ class JadwalPeriksaController extends Controller
         ]);
 
         return redirect()->route('jadwal-periksa.index')
-            ->with('message', 'Berhasil Melakukan Update Data')
-            ->with('type', 'success');
+            ->with('success', 'Jadwal periksa berhasil diperbarui.');
     }
 
     public function destroy(string $id){
         $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
-        $jadwalPeriksa->delete();
+
+        try {
+            $jadwalPeriksa->delete();
+        } catch (QueryException $e) {
+            if ((string) $e->getCode() === '23000' || ($e->errorInfo[1] ?? null) === 1451) {
+                return redirect()->back()->with('error', 'Data tidak dapat dihapus karena masih digunakan pada data lain.');
+            }
+
+            throw $e;
+        }
 
         return redirect()->route('jadwal-periksa.index')
-            ->with('message', 'Berhasil Melakukan Hapus Data')
-            ->with('type', 'success');
+            ->with('success', 'Jadwal periksa berhasil dihapus.');
     }
 }
